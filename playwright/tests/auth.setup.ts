@@ -19,7 +19,7 @@ setup('authenticate', async ({ page }) => {
     // Perform authentication steps
     //-----------------------------------------------------------------------
     // Open the 'Account drop-down menu'
-    await page.getByRole('button', { name: 'Account' }).hover();
+    await page.getByRole('button', { name: 'Account' }).click();
     // Open the login modal
     await page.getByRole('button', { name: 'Login' }).click();
     // Assert that the login modal is visible
