@@ -176,10 +176,13 @@ app/media/
 app/app/README
 
 # Playwright files
-playwright/.auth
-playwright/.env
-playwright/node_modules/
-playwright/playwright-report/
+playwright-python/.auth/
+playwright-python/.env
+
+playwright-typescript/.auth
+playwright-typescript/.env
+playwright-typescript/node_modules/
+playwright-typescript/playwright-report/
 
 # Clean-up
 .DS_Store

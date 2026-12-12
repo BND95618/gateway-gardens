@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "csrftoken",
+      "value": "hEKCjKeUtAxnjZCFQ0wMBuv6wGftenlw",
+      "domain": "127.0.0.1",
+      "path": "/",
+      "expires": 1827518438.209733,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sessionid",
+      "value": "yqqvo289kmvp6pq8oqx30b5420qvhq20",
+      "domain": "127.0.0.1",
+      "path": "/",
+      "expires": 1797278438.209818,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

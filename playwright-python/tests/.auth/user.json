@@ -2,20 +2,20 @@
   "cookies": [
     {
       "name": "csrftoken",
-      "value": "Y7gQlBp12XqbewKvk4hI2csl7YwxiPNc",
+      "value": "vzk7Y9nP8YVHlF16p6BW8cHhk38Ov25b",
       "domain": "127.0.0.1",
       "path": "/",
-      "expires": 1827500263.063208,
+      "expires": 1827771673.68727,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     },
     {
       "name": "sessionid",
-      "value": "zuy2bjvusq1cpyuxvwacz1kvd0fhnlj0",
+      "value": "t2wffmj2yrpqdifrmf87lr3z5e7qp7c6",
       "domain": "127.0.0.1",
       "path": "/",
-      "expires": 1797260263.063285,
+      "expires": 1797531673.687375,
       "httpOnly": true,
       "secure": false,
       "sameSite": "Lax"

@@ -44,6 +44,7 @@ class PestAddUpdateForm(forms.Form):
 		label    = "Pest Type",
 		initial  = 'tbd',
 		choices  = PEST_TYPE_CHOICES,
+		widget=forms.RadioSelect,
 		required = False
 		)
 	#
@@ -51,6 +52,7 @@ class PestAddUpdateForm(forms.Form):
 		label    = "Life cycle",
 		initial  = 'tbd',
 		choices  = LIFE_CYCLE_CHOICES,
+		widget=forms.RadioSelect,
 		required = False
 		)
 	#
