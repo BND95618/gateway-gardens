@@ -70,12 +70,12 @@ class UserInfo(models.Model):
     my_happiness_search    = models.CharField(max_length=32, default="Any", blank=True)
 
     # Save the user's selection for the my plants column chooser
-    my_column_selection = models.CharField(max_length=256,  blank=True,
+    my_column_selection = models.CharField(max_length=512,  blank=True,
                           default=["Common Name", "Genus/Species", "Variety", "Type", 
                                    "Location", "Sun Exposure", "pH", "Happy?"],)
     
     # Save the user's selection for the all plants column chooser
-    column_selection    = models.CharField(max_length=256,  blank=True,
+    column_selection    = models.CharField(max_length=512,  blank=True,
                           default=["Common Name", "Type", "Height", "Width", 
                                    "Bloom Color", "Bloom Season", "Pollinators"],)
     

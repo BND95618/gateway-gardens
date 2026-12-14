@@ -602,8 +602,6 @@ def column_chooser(request):
             # Associate the column selection to the user's garden
             user_info.column_selection = column_selection
             user_info.save()
-        else:
-            return HttpResponseRedirect(reverse('plants:summary')) 
         return HttpResponseRedirect(reverse('plants:plants_summary'))
     
     else:

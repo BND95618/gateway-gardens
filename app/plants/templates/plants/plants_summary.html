@@ -392,7 +392,7 @@
           <th onclick="sortTable( 9, 'plantTable')" >Pollinators     </th>
           <th onclick="sortTable(10, 'plantTable')" class="bnd-center">CA Native</th>
           <th onclick="sortTable(11, 'plantTable')" class="bnd-center">UCD All-Star</th>
-          <th onclick="sortTable(12, 'plantTable')" class="bnd-center">Davis trees</th>
+          <th onclick="sortTable(12, 'plantTable')" class="bnd-center">Davis Trees</th>
           <th onclick="sortTable(13, 'plantTable')" class="bnd-center">Sunset Z14</th>
           <!-- Plant Requirements -->
           <th onclick="sortTable(14, 'plantTable')">Sun Exposure    </th>
@@ -635,11 +635,13 @@
       // Get the column chooser html from the server
       fetch(column_chooser_url)
         .then(response => response.text())
-        .then(html => {column_chooser_modal.innerHTML = html;})
-      // Display the plant column chooser modal
-      column_chooser_modal.style.display='block'
-      // Freeze the main body while the modal is open
-      document.body.classList.add("bnd-modal-open");
+        .then(html => {
+          column_chooser_modal.innerHTML = html;
+          column_chooser_modal.style.display='block'
+          // Freeze the main body while the modal is open
+          document.body.classList.add("bnd-modal-open");
+          // Watch for column chooser submission
+        })
     }
     //-----------------------------------------------------------------------------
     // Plant Table - Column selector
