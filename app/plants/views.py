@@ -602,7 +602,12 @@ def column_chooser(request):
             # Associate the column selection to the user's garden
             user_info.column_selection = column_selection
             user_info.save()
-        return HttpResponseRedirect(reverse('plants:plants_summary'))
+            # Return email validation code request to client
+            response_data = {
+                'status' : 'success',
+                'message': 'column selection updated successfully'
+            }
+            return JsonResponse(response_data)
     
     else:
         column_selection = user_info.column_selection

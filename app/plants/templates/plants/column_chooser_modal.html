@@ -4,11 +4,13 @@
     <header class="bnd-modal-header">
       <h3>Column Chooser</h3>
     </header>
-    <!-- Upon 'submit' return to the 'column_chooser' view to save selection into the db -->
-    <form action="{% url 'plants:column_chooser' %}" method="post">
+    <form id="id_column_chooser">
       {% csrf_token %}
       <div class="bnd-modal-contents">
         {{ form.as_p }}
+      </div>
+      <div id="id_error_msg" class="bnd-text-red bnd-center">
+        <!-- Error message goes here -->
       </div>
       <footer class="bnd-modal-footer">
         <button type="submit" class="bnd-button-submit">Confirm</button>

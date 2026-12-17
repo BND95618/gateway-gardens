@@ -1,8 +1,9 @@
-from playwright.sync_api import Browser, Page, expect
+import pytest
+from playwright.sync_api import Page, expect
 
-def test_plants_column_chooser(browser: Browser, page: Page):
+def test_plants_column_chooser( page: Page):
     print("==================================================================")
-    print(f"Pest column chooser test")
+    print(f"Plants column chooser test")
     print("==================================================================")
     #-----------------------------------------------------------------------
     # Go to Home page
@@ -44,32 +45,6 @@ def test_plants_column_chooser(browser: Browser, page: Page):
                 "Soil Type"                   : True,
                 "pH Range"                    : True,
                 "Heat Tolerance"              : True,
-            }
-        },
-        {
-            # At least one column has to be selected
-            # AR: Flag error in HTML when no columns are selected
-            "name": "Case: All columns unchecked and hidden",
-            "checkboxes": {
-                "Common Name"                 : True,
-                "Genus/Species"               : False,
-                "Subspecies/Variety/Cultivar" : False,
-                "Type"                        : False,
-                "Height"                      : False,
-                "Width"                       : False,
-                "Bloom Color"                 : False,
-                "Bloom Season"                : False,
-                "Bloom Range"                 : False,
-                "Pollinators"                 : False,
-                "CA Native"                   : False,
-                "UCD All-Star"                : False,
-                "Davis Trees"                 : False,
-                "Sunset Z14"                  : False,
-                "Sun Exposure"                : False,
-                "Water Rqmts"                 : False,
-                "Soil Type"                   : False,
-                "pH Range"                    : False,
-                "Heat Tolerance"              : False,
             }
         },
         {
@@ -144,8 +119,33 @@ def test_plants_column_chooser(browser: Browser, page: Page):
                 "Heat Tolerance"              : False,
             }
         },
+        {
+            "name": "Case: All columns unchecked and hidden",
+            "checkboxes": {
+                "Common Name"                 : False,
+                "Genus/Species"               : False,
+                "Subspecies/Variety/Cultivar" : False,
+                "Type"                        : False,
+                "Height"                      : False,
+                "Width"                       : False,
+                "Bloom Color"                 : False,
+                "Bloom Season"                : False,
+                "Bloom Range"                 : False,
+                "Pollinators"                 : False,
+                "CA Native"                   : False,
+                "UCD All-Star"                : False,
+                "Davis Trees"                 : False,
+                "Sunset Z14"                  : False,
+                "Sun Exposure"                : False,
+                "Water Rqmts"                 : False,
+                "Soil Type"                   : False,
+                "pH Range"                    : False,
+                "Heat Tolerance"              : False,
+            }
+        },
     ]
 
+    test_case_previous = {}
     for test_case in test_cases:
         print("------------------------------------------------------------------")
         print(f"{test_case['name']}")
@@ -155,16 +155,25 @@ def test_plants_column_chooser(browser: Browser, page: Page):
         print("STEP: Select the columns to be displayed in the plant table")
         set_column_checkboxes(page, test_case["checkboxes"])
         print("STEP: Submit checkbox selections")
-        submit_column_selection(page)
+        submit_column_selection(page, test_case["checkboxes"])
         print("STEP: Verify correct columns are displayed in the Plant table")
-        verify_column_heading_display(page, test_case["checkboxes"])
+        verify_column_heading_display(page, test_case["checkboxes"], test_case_previous)
+        test_case_previous = test_case["checkboxes"]
 
     print("==================================================================")
 
-    #-----------------------------------------------------------------------
+    # Open the modal and subsequentially click outside of the modal to be sure
+    # that the modal is closed without updating the columns selected
+    print("------------------------------------------------------------------")
+    print("Test that modal closes when clicked outside of modal")
+    print("------------------------------------------------------------------")
+    # Open column chooser modal and ensure that it is visible
+    open_column_selection_modal(page)
 
-    # page.pause()
-
+    # click outside of modal and ensure that modal is hidden
+    column_chooser_modal = page.locator("#column_chooser_modal")
+    column_chooser_modal.click(position={"x": 5, "y": 200})
+    expect(column_chooser_modal).to_be_hidden()
 #-----------------------------------------------------------------------
 # Open the column chooser modal
 #-----------------------------------------------------------------------
@@ -186,18 +195,40 @@ def set_column_checkboxes(page, checkboxes):
 #-----------------------------------------------------------------------
 # Submit column selection and close modal
 #-----------------------------------------------------------------------
-def submit_column_selection(page):
+def submit_column_selection(page, checkboxes):
     column_chooser_modal = page.locator("#column_chooser_modal")
     page.get_by_role("button", name="Confirm").click()
-    expect(column_chooser_modal).to_be_hidden()
+    # Determine if any checkboxes are checked
+    box_checked = any(checkboxes.values())
+    if box_checked:
+        expect(column_chooser_modal).to_be_hidden()
+    else:
+        expect(column_chooser_modal).to_be_visible()
+        # Check for error message
+        error_msg = page.locator("#id_error_msg")
+
+        page.pause()
+
+        expect(error_msg).to_have_text("At least 1 column must be selected")
+        # Cancel the column chooser operation
+        column_chooser_modal = page.locator("#column_chooser_modal")
+        page.get_by_role("button", name="Cancel").click()
+        expect(column_chooser_modal).to_be_hidden()
+
+        page.pause()
 #-----------------------------------------------------------------------
 # Verify correct columns are displayed in the table
 #-----------------------------------------------------------------------
-def verify_column_heading_display(page, checkboxes):
+def verify_column_heading_display(page, checkboxes, previous_checkboxes):
+    # Determine if any checkboxes are checked
+    box_checked = any(checkboxes.values())
+    if not box_checked:
+        # get previous checked test data
+        checkboxes = previous_checkboxes
+    #
     for key, is_checked in checkboxes.items():
         checkbox = page.get_by_role("columnheader", name=key, exact=True)
         if is_checked:
             expect(checkbox).to_be_visible()
         else:
             expect(checkbox).to_be_hidden() 
-   

@@ -640,15 +640,91 @@
           column_chooser_modal.style.display='block'
           // Freeze the main body while the modal is open
           document.body.classList.add("bnd-modal-open");
-          // Watch for column chooser submission
+          //-----------------------------------------------------------------------------
+          // Form submission process
+          //-----------------------------------------------------------------------------
+          const form = document.getElementById('id_column_chooser');
+          form.addEventListener('submit', async (event) => {
+            // Prevent standard browser form submission
+            event.preventDefault(); 
+            // Check to ensure at least 1 column was selected
+            const column_checkboxes = document.querySelectorAll('input[name="column_selection"]');
+            const error_msg = document.getElementById("id_error_msg");
+            let column_selected = false;
+            let column_selection = [];
+            for (let i = 0; i < column_checkboxes.length; i++)
+            {
+              if (column_checkboxes[i].checked) 
+              {
+                // set error message
+                column_selection.push(column_checkboxes[i].value);
+                column_selected = true;
+              }
+            }
+            if(!column_selected)
+            {
+              // Inform user that at least 1 column must be selected
+              error_msg.innerHTML = "At least 1 column must be selected";
+              return;
+            }
+            else
+            {
+              // clear error message
+              error_msg.innerHTML = "";
+            }
+            // POST the form data
+            try 
+            {
+              //----------------------------------------------------------------------------
+              // Create the form data to send to the user
+              //----------------------------------------------------------------------------
+              // Get the form data entered by the user
+              const formData  = new FormData(form);
+              //----------------------------------------------------------------------------
+              // Send the form
+              //----------------------------------------------------------------------------
+              // POST user inputs to server
+              const url = "{% url 'plants:column_chooser' %}";
+              const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+              const response = await fetch(url, 
+              {
+                method:  "POST",
+                headers: {'X-CSRFToken' : csrfToken},
+                body:    formData
+              });
+              if (response.ok) 
+              {
+                const data = await response.json();
+                if (data.status === "success")
+                {
+                  console.log('Successful column chooser update');
+                  column_chooser_modal.style.display = 'none';
+                  column_selector(column_selection); 
+                }
+                else
+                {
+                  console.log('Unsuccessful column chooser update', data);
+                }
+              } 
+              else 
+              {
+                console.error('Server Error:', response.status);
+              }
+            } 
+            catch (error) 
+            {
+              console.error('Network error:', error);
+            }
+          });
         })
     }
     //-----------------------------------------------------------------------------
     // Plant Table - Column selector
     //-----------------------------------------------------------------------------
     // Get the list of columns to display
-    let column_selection_safe = {{ column_selection|safe }};
-    function column_selector(){
+    function column_selector(column_selection){
+      console.log("DEBUG: Got to column_selector function");
+      console.log("DEBUG: column_selection =", column_selection)
       const table = document.getElementById("plantTable");
       // 
       const column_options = ['Common Name', 'Genus/Species', 'Subspecies/Variety/Cultivar',
@@ -689,7 +765,7 @@
         else if (column_options[i] == "Status")           { column_index = 22; }
         else { console.log("ERROR: column_index not set!"); }
         // Check to see if the current column should be shown or hidden
-        if (column_selection_safe.includes(column_options[i])){
+        if (column_selection.includes(column_options[i])){
           // display the column
           for (let i = 0; i < table.rows.length; i++) {
             table.rows[i].cells[column_index].style.display = "";
@@ -917,7 +993,8 @@
     //-----------------------------------------------------------------------------
     document.addEventListener('DOMContentLoaded', (event) => 
     {
-      column_selector();
+      let column_selection_safe = {{ column_selection|safe }};
+      column_selector(column_selection_safe);
       color_table_icons(bloom_table);
       color_table_icons(bee_table);
       color_table_icons(butterfly_table);

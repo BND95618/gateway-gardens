@@ -245,7 +245,7 @@ def test_pest_app(browser: Browser, page: Page):
 
     # Verify new pest data
 
-    page.pause()
+    # page.pause()
 
     # Navigate to the Pest Summary page
     page.get_by_role("link", name="Pests", exact=True).click()
