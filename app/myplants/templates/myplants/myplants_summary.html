@@ -37,7 +37,7 @@
     </button>
     <div popover id="id_page_dropdown_menu" class="bnd-banner-menu-content">
       <button onclick="searchOpen()"        class="bnd-dropdown-button">Search        </button>
-      <button onclick="my_column_chooser()" class="bnd-dropdown-button">Column Chooser</button>
+      <button onclick="column_chooser()"    class="bnd-dropdown-button">Column Chooser</button>
       <button onclick="plants_chart()"      class="bnd-dropdown-button">Bloom Charts  </button>
     </div>
   </div>
@@ -403,13 +403,13 @@
           <th onclick="sortTable(20, 'plantTable')">USDA Zones      </th>
           <th onclick="sortTable(21, 'plantTable')">Sunset Zones    </th>
           <!-- Garden Environment -->
-          <th onclick="sortTable(22, 'plantTable')">Location           </th>
-          <th onclick="sortTable(23, 'plantTable')">My Sun Exposure    </th>
-          <th onclick="sortTable(24, 'plantTable')">My Water Level     </th>
-          <th onclick="sortTable(25, 'plantTable')">My Soil Type       </th>
-          <th onclick="sortTable(26, 'plantTable')">My pH              </th>
-          <th onclick="sortTable(27, 'plantTable')">My Bloom Color     </th>
-          <th onclick="sortTable(28, 'plantTable')">My Bloom Start/End </th>
+          <th onclick="sortTable(22, 'plantTable')">My Location     </th>
+          <th onclick="sortTable(23, 'plantTable')">My Sun Exposure </th>
+          <th onclick="sortTable(24, 'plantTable')">My Water Level  </th>
+          <th onclick="sortTable(25, 'plantTable')">My Soil Type    </th>
+          <th onclick="sortTable(26, 'plantTable')">My pH           </th>
+          <th onclick="sortTable(27, 'plantTable')">My Bloom Color  </th>
+          <th onclick="sortTable(28, 'plantTable')">My Bloom Range  </th>
           <th onclick="sortTable(29, 'plantTable')" class="bnd-table-icon">Happy?</th>
           <!-- Button Placeholders -->
           <th class="bnd-table-icon"></th>
@@ -628,24 +628,101 @@
     //-----------------------------------------------------------------------------
     // Plant Table - Column Chooser Modal Script
     //----------------------------------------------------------------------------- 
-    const my_column_chooser_url = "{% url 'myplants:my_column_chooser' %}"
-    const my_column_chooser_modal = document.getElementById('my_column_chooser_modal')
-    function my_column_chooser() {
+    const column_chooser_url = "{% url 'myplants:my_column_chooser' %}"
+    const column_chooser_modal = document.getElementById('my_column_chooser_modal')
+    function column_chooser() {
       // Get the column chooser html from the server
-      fetch(my_column_chooser_url)
-        .then(response => response.text())
-        .then(html => {my_column_chooser_modal.innerHTML = html;})
-      // Display the plant column chooser modal
-      my_column_chooser_modal.style.display='block';
-      // Freeze the main body while the modal is open
-      document.body.classList.add("bnd-modal-open");
+      fetch(column_chooser_url)
+      .then(response => response.text())
+      .then(html => {
+        column_chooser_modal.innerHTML = html;
+        column_chooser_modal.style.display='block'
+        // Freeze the main body while the modal is open
+        document.body.classList.add("bnd-modal-open");
+        //-----------------------------------------------------------------------------
+        // Form submission process
+        //-----------------------------------------------------------------------------
+        const form = document.getElementById('id_column_chooser');
+        form.addEventListener('submit', async (event) => {
+          // Prevent standard browser form submission
+          event.preventDefault(); 
+          // Check to ensure at least 1 column was selected
+          const column_checkboxes = document.querySelectorAll('input[name="my_column_selection"]');
+          const error_msg = document.getElementById("id_error_msg");
+          let column_selected = false;
+          let column_selection = [];
+          for (let i = 0; i < column_checkboxes.length; i++)
+          {
+            if (column_checkboxes[i].checked) 
+            {
+              // set error message
+              column_selection.push(column_checkboxes[i].value);
+              column_selected = true;
+            }
+          }
+          if(!column_selected)
+          {
+            // Inform user that at least 1 column must be selected
+            error_msg.innerHTML = "At least 1 column must be selected";
+            return;
+          }
+          else
+          {
+            // clear error message
+            error_msg.innerHTML = "";
+          }
+          // POST the form data
+          try 
+          {
+            //----------------------------------------------------------------------------
+            // Create the form data to send to the user
+            //----------------------------------------------------------------------------
+            // Get the form data entered by the user
+            const formData  = new FormData(form);
+            //----------------------------------------------------------------------------
+            // Send the form
+            //----------------------------------------------------------------------------
+            // POST user inputs to server
+            const url = "{% url 'myplants:my_column_chooser' %}";
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const response = await fetch(url, 
+            {
+              method:  "POST",
+              headers: {'X-CSRFToken' : csrfToken},
+              body:    formData
+            });
+            if (response.ok) 
+            {
+              const data = await response.json();
+              if (data.status === "success")
+              {
+                console.log('Successful column chooser update');
+                column_chooser_modal.style.display = 'none';
+                column_selector(column_selection); 
+              }
+              else
+              {
+                console.log('Unsuccessful column chooser update', data);
+              }
+            } 
+            else 
+            {
+              console.error('Server Error:', response.status);
+            }
+          } 
+          catch (error) 
+          {
+            console.error('Network error:', error);
+          }
+        });
+      })
     }
     //-----------------------------------------------------------------------------
     // Plant Table - Column Chooser Modal Script
     //----------------------------------------------------------------------------- 
-    let column_selection_safe = {{ my_column_selection|safe }};
-    function column_selector()
-    {
+    function column_selector(column_selection){
+      console.log("DEBUG: Got to column_selector function");
+      console.log("DEBUG: column_selection =", column_selection)
       const table = document.getElementById("plantTable");
       // 
       const column_options = ['Common Name', 'Genus/Species', 'Subspecies/Variety/Cultivar',
@@ -697,7 +774,7 @@
         else if (column_options[i] == "Happy?")           { column_index = 29; }
         else { console.log("ERROR: column_index not set!"); }
         // Check to see if the current column should be shown or hidden
-        if (column_selection_safe.includes(column_options[i]))
+        if (column_selection.includes(column_options[i]))
         {
           // display the column
           for (let i = 0; i < table.rows.length; i++) 
@@ -908,7 +985,8 @@
     //-----------------------------------------------------------------------------
     document.addEventListener('DOMContentLoaded', (event) => 
     {
-      column_selector();
+      let column_selection_safe = {{ my_column_selection|safe }};
+      column_selector(column_selection_safe);
       color_table_icons(bloom_table);
       color_table_icons(bee_table);
       color_table_icons(butterfly_table);

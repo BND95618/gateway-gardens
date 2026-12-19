@@ -608,7 +608,6 @@ def column_chooser(request):
                 'message': 'column selection updated successfully'
             }
             return JsonResponse(response_data)
-    
     else:
         column_selection = user_info.column_selection
         # convert string-based list (retrieved from db) to true Python lists

@@ -227,8 +227,8 @@ def verify_column_heading_display(page, checkboxes, previous_checkboxes):
         checkboxes = previous_checkboxes
     #
     for key, is_checked in checkboxes.items():
-        checkbox = page.get_by_role("columnheader", name=key, exact=True)
+        column_header = page.get_by_role("columnheader", name=key, exact=True)
         if is_checked:
-            expect(checkbox).to_be_visible()
+            expect(column_header).to_be_visible()
         else:
-            expect(checkbox).to_be_hidden() 
+            expect(column_header).to_be_hidden() 

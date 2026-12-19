@@ -278,9 +278,12 @@ def my_column_chooser(request):
             # Associate the column selection to the user's garden
             user_info.my_column_selection = my_column_selection
             user_info.save()
-        else:
-            return HttpResponseRedirect(reverse('myplants:summary')) 
-        return HttpResponseRedirect(reverse('myplants:myplants_summary'))
+            # Return email validation code request to client
+            response_data = {
+                'status' : 'success',
+                'message': 'column selection updated successfully'
+            }
+            return JsonResponse(response_data)
     else:
         my_column_selection = user_info.my_column_selection
         # convert string-based list (retrieved from db) to true Python lists
