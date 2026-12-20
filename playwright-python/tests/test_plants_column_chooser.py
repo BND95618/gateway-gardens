@@ -2,6 +2,7 @@ import pytest
 from playwright.sync_api import Page, expect
 
 def test_plants_column_chooser( page: Page):
+    print("\n")
     print("==================================================================")
     print(f"Plants column chooser test")
     print("==================================================================")
@@ -160,20 +161,22 @@ def test_plants_column_chooser( page: Page):
         verify_column_heading_display(page, test_case["checkboxes"], test_case_previous)
         test_case_previous = test_case["checkboxes"]
 
-    print("==================================================================")
-
     # Open the modal and subsequentially click outside of the modal to be sure
     # that the modal is closed without updating the columns selected
     print("------------------------------------------------------------------")
     print("Test that modal closes when clicked outside of modal")
     print("------------------------------------------------------------------")
     # Open column chooser modal and ensure that it is visible
+    print(f"STEP: Open the column chooser modal")
     open_column_selection_modal(page)
 
     # click outside of modal and ensure that modal is hidden
+    print(f"STEP: Close the column chooser modal - click outside of modal")
     column_chooser_modal = page.locator("#column_chooser_modal")
     column_chooser_modal.click(position={"x": 5, "y": 200})
     expect(column_chooser_modal).to_be_hidden()
+
+    print("==================================================================")
 #-----------------------------------------------------------------------
 # Open the column chooser modal
 #-----------------------------------------------------------------------

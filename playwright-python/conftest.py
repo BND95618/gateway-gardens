@@ -50,6 +50,8 @@ def auth_state(browser: Browser, base_url: str):
     context.storage_state(path=AUTH_FILE)
     context.close()
 
+    print("==================================================================")
+
     return str(AUTH_FILE)
 
 @pytest.fixture(scope="session")

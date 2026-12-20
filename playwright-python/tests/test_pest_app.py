@@ -3,9 +3,10 @@ from pathlib import Path
 from playwright.sync_api import Browser, Page, expect
 
 def test_pest_app(browser: Browser, page: Page):
-    print("------------------------------------------------------------")
+    print("\n")
+    print("==================================================================")
     print(f"Pest add/edit/delete tests")
-    print("------------------------------------------------------------")
+    print("==================================================================")
     #-----------------------------------------------------------------------
     # Go to Home page (uses baseURL from playwright.config.ts)
     #-----------------------------------------------------------------------
@@ -258,5 +259,5 @@ def test_pest_app(browser: Browser, page: Page):
     target_row.get_by_role("button", name="Delete").click()
     page.get_by_role("button", name="Confirm", exact=True).click()
     #-----------------------------------------------------------------------
-    print("------------------------------------------------------------")
+    print("==================================================================")
     # page.pause()
