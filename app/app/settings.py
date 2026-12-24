@@ -38,6 +38,9 @@ ALLOWED_HOSTS.extend(
     )
 )
 
+# Required during Django 5.2.8 to 6.1.4 (AR: can be deleted after conversion)
+FORMS_URLFIELD_ASSUME_HTTPS = True
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',

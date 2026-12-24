@@ -1,5 +1,7 @@
 # /app/core_utils/helpers.py
 
+import pprint
+
 from functools import wraps
 from django.shortcuts import redirect
 from django.conf import settings
@@ -146,7 +148,7 @@ def DEBUG_print_request(request):
     """ Utility: print contents of HTTP Request to console """
     print(f"================================================================")  
     print(f"INFO: Print HTTP request")  
-    print(f"================================================================")  
+    print(f"================================================================") 
     print(f"Request Path:           {request.path}")
     print(f"Request Method:         {request.method}")
     if(request.method == 'GET'):
@@ -169,3 +171,15 @@ def DEBUG_print_request(request):
     # print(pp.pformat(request.META))
     # print(f"================================================================")  
     return()
+
+def DEBUG_print_request_session(request):
+    """Print the current user's session key, data, and expiry."""
+    print("-" * 80)
+    print(f"User Session Information")
+    print("-" * 80)
+    print(f"Username:    {request.user.username}") 
+    print(f"Session Key: {request.session.session_key}")
+    print(f"Expiry Date: {request.session.get_expiry_date()}")
+    print("Session Data:")
+    pprint.pprint(dict(request.session))
+    print("-" * 80)

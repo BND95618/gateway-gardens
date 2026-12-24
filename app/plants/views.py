@@ -341,6 +341,9 @@ def plant_add(request):
     plant.status     = "Development"
     plant.creator    = request.user.username
     plant.save()
+    # Store plant_name in a session (expires in 10 minutes)
+    # If the addition process is cancelled in the edit phase the plant will be deleted from the db
+    request.session['plant_add'] = {'plant_name' : plant.commonName}
     # Edit the newly created plant
     return HttpResponseRedirect(reverse('plants:plant_edit', args=(plant.id,))) 
 
@@ -535,6 +538,22 @@ def plant_edit(request, id):
                     'usda_zones_opt'   : usda_zones_opt,
                     'sunset_zones_opt' : sunset_zones_opt }
         return render(request, 'plants/plant_edit.html', context)
+
+@login_required(redirect_field_name=None)
+@user_passes_test(is_garden_editor, login_url='general:index', redirect_field_name=None)
+def plant_edit_cancel(request, id):
+    print("DEBUG: Got to plant_edit_cancel")
+    # Determine if the plant edit cancellation was for an plant addition what was in process
+    # If so, the plant will be deleted from the db
+    if request.session.get('plant_add'):
+        plant_wip = Plant.objects.get(id=id)
+        plant_wip.delete()
+        del request.session["plant_add"]  
+    response_data = {
+            'status': 'success',
+            'message': f'Cancelled edit plant successfully',
+        }
+    return JsonResponse(response_data)
 
 @login_required(redirect_field_name=None)
 def plant_comment(request, id):

@@ -1,7 +1,7 @@
 # https://www.djangoproject.com/
-Django==5.2.8
+Django==5.2.20
 # AR: Migrate to Django 6.0.7
-# Django==6.0.7
+# Django==6.1.4
 
 # Python WSGI HTTP Server for UNIX
 # https://gunicorn.org/

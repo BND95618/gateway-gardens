@@ -5,7 +5,7 @@ from django.http        import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts   import render, get_object_or_404
 from django.template    import loader
 from django.urls        import reverse
-from core_utils.helpers import is_garden_editor
+from core_utils.helpers import is_garden_editor, DEBUG_print_request_session
 from pests.models       import Pest
 from pests.forms        import PestAddUpdateForm
 
@@ -48,6 +48,12 @@ def pest_add(request):
     # Give the new pest a default common name and status
     pest.pest_name = "< New Pest " + str(pest.id) + " >"
     pest.save()
+    # Store pest_name in a session (expires in 10 minutes)
+    # If the addition process is cancelled in the edit phase the pest will be deleted from the db
+    request.session['pest_add'] = {'pest_name' : pest.pest_name}
+
+    DEBUG_print_request_session(request)
+
     # Edit the newly created pest
     return HttpResponseRedirect(reverse('pests:pest_edit', args=(pest.id,))) 
 
@@ -124,6 +130,22 @@ def pest_edit(request, id):
                     'image_fields'   : image_fields, 
                     'image_quantity' : image_quantity, }
         return HttpResponse(template.render(context, request ))
+    
+@login_required(redirect_field_name=None)
+@user_passes_test(is_garden_editor, login_url='general:index', redirect_field_name=None)
+def pest_edit_cancel(request, id):
+    print("DEBUG: Got to pest_edit_cancel")
+    # Determine if the pest edit cancellation was for a pest addition what was in process
+    # If so, the pest will be deleted from the db
+    if request.session.get('pest_add'):
+        pest_wip = Pest.objects.get(id=id)
+        pest_wip.delete()
+        del request.session["pest_add"]  
+    response_data = {
+            'status': 'success',
+            'message': f'Cancelled edit pest successfully',
+        }
+    return JsonResponse(response_data)
   
 @login_required(redirect_field_name=None)
 @user_passes_test(is_garden_editor, login_url='general:index', redirect_field_name=None)

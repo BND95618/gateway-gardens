@@ -16,7 +16,7 @@ from django.contrib             import messages
 from django.contrib.auth        import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.models import User, Group
 
-from core_utils.helpers         import is_garden_editor
+from core_utils.helpers         import is_garden_editor, DEBUG_print_request_session
 
 from user_info.models import UserInfo
 from mygarden.models  import Garden
@@ -110,25 +110,26 @@ def user_profile_step1(request):
                 # Store pending user data and OTP in the session (expire in 10 minutes)
                 if 'profile_photo' in request.FILES:
                     request.session['pending_user'] = {
-                        'profile_username'           : profile_username,
-                        'profile_email'              : profile_email,
-                        'profile_password_1'         : profile_password_1,
-                        'profile_first_name'         : profile_first_name,
-                        'profile_last_name'          : profile_last_name,
-                        'profile_photo_encoded' : profile_photo_encoded,
-                        'profile_photo_name'    : profile_photo.name,
-                        'otp_code'                  : otp_code,
+                                                        'profile_username'      : profile_username,
+                                                        'profile_email'         : profile_email,
+                                                        'profile_password_1'    : profile_password_1,
+                                                        'profile_first_name'    : profile_first_name,
+                                                        'profile_last_name'     : profile_last_name,
+                                                        'profile_photo_encoded' : profile_photo_encoded,
+                                                        'profile_photo_name'    : profile_photo.name,
+                                                        'otp_code'              : otp_code,
                     }
                 else:
                     request.session['pending_user'] = {
-                        'profile_username'   : profile_username,
-                        'profile_email'      : profile_email,
-                        'profile_password_1' : profile_password_1,
-                        'profile_first_name' : profile_first_name,
-                        'profile_last_name'  : profile_last_name,
-                        'otp_code'          : otp_code,
+                                                        'profile_username'   : profile_username,
+                                                        'profile_email'      : profile_email,
+                                                        'profile_password_1' : profile_password_1,
+                                                        'profile_first_name' : profile_first_name,
+                                                        'profile_last_name'  : profile_last_name,
+                                                        'otp_code'          : otp_code,
                     }
                 request.session.set_expiry(600)
+                DEBUG_print_request_session(request)
                 # Send the code via email
                 send_mail(
                     subject='Your Verification Code',
@@ -284,6 +285,7 @@ def user_profile_mfa(request):
         request.session.modified = True 
         # Reset expiration for 10 minutes
         request.session.set_expiry(600)
+        DEBUG_print_request_session(request)
         # Retrieve all data for the current session
         session_data = request.session.get('pending_user')
         
@@ -367,6 +369,7 @@ def user_pwd_rst_step1(request):
                 }
 
                 request.session.set_expiry(600)
+                DEBUG_print_request_session(request)
                 # Send the code via email
                 send_mail(
                     subject='Your Verification Code',
@@ -449,6 +452,7 @@ def user_pwd_rst_mfa(request):
         request.session.modified = True 
         # Reset expiration for 10 minutes
         request.session.set_expiry(600)
+        DEBUG_print_request_session(request)
         # Retrieve all data for the current session
         pending_data = request.session.get('pending_user')
         
@@ -483,6 +487,8 @@ def user_login(request):
             # Login the user if they have been authenticated else indicate login failure
             if user is not None:
                 login(request, user)
+                request.session.set_expiry(600)
+                DEBUG_print_request_session(request)
                 return render(request, 'general/index.html')
             else:
                 # AR: Indicate on password input form that the username and/or password was invalid

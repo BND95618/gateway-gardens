@@ -384,9 +384,7 @@
     <button type="submit" class="bnd-button-submit" id="id_submit"                                    >Submit</button>
     <button type="button" class="bnd-button bnd-yellow bnd-round-medium" onclick="validatePlantForm()">Check </button>
     <button type="reset"  class="bnd-button bnd-grey   bnd-round-medium"                              >Reset </button>
-    <a href="{% url 'plants:plants_summary' %}">
-      <button type="button" class="bnd-button-cancel">Cancel</button>
-    </a>
+    <button type="button" id="id_cancel" class="bnd-button-cancel"                                    >Cancel</button>
     <div id="status"></div>
   </form>
   <!-------------------------------------------------------------------------->
@@ -805,6 +803,38 @@
 
   window.onresize();
 
+  //-----------------------------------------------------------------------------
+  // Cancel button - 
+  //-----------------------------------------------------------------------------
+  const cancelBtn = document.getElementById('id_cancel');
+  cancelBtn.addEventListener('click', async (event) => {
+    console.log("DEBUG: Cancel button clicked");
+    const url = "{% url 'plants:plant_edit_cancel' plant.id %}";
+    const response = await fetch(url, 
+    {
+      method: "GET",
+      headers: {
+        'Content-Type': 'application/json',
+        // Good practice for Django to recognize AJAX requests
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    });
+    if (response.ok) 
+    {
+      const data = await response.json();
+      if (data.status === "success")
+      {
+        console.log('Edit operation cancelled successfully');
+        const url = "{% url 'plants:plants_summary' %}";
+        window.location.href = url;
+      }
+      else
+      {
+        console.log("ERROR: Edit operation failed");
+      }
+    }
+  });
+  //-----------------------------------------------------------------------------
   //-----------------------------------------------------------------------------
   // Scroll to top of page
   //-----------------------------------------------------------------------------

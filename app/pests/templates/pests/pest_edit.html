@@ -79,11 +79,10 @@
       </div>
     </div>
 
-    <button type="submit" class="bnd-button-submit" id="id_submit"       >Submit</button>
-    <button type="reset"  class="bnd-button bnd-grey   bnd-round-medium" >Reset </button>
-    <a href="{% url 'pests:pest_summary' %}">
-      <button type="button" class="bnd-button-cancel"                    >Cancel</button>
-    </a>
+    <button type="submit" id="id_submit" class="bnd-button-submit"     >Submit</button>
+    <button type="reset"  class="bnd-button bnd-grey bnd-round-medium" >Reset </button>
+    <button type="button" id="id_cancel" class="bnd-button-cancel"     >Cancel</button>
+
     <div id="id_status"></div>
 
   </form>
@@ -111,7 +110,7 @@
     setupImagePreview(`id_image_${num}`, `id_image_${num}_preview`);
   }
   //----------------------------------------------------------------------------- 
-  // Upload form data and compressed images
+  // Submit button - Upload form data and compressed images
   //-----------------------------------------------------------------------------
   const form             = document.getElementById('id_pestForm');
   const submitBtn        = document.getElementById('id_submit');
@@ -179,6 +178,37 @@
     catch (error) 
     {
         console.error('Network error:', error);
+    }
+  });
+  //-----------------------------------------------------------------------------
+  // Cancel button - 
+  //-----------------------------------------------------------------------------
+  const cancelBtn = document.getElementById('id_cancel');
+  cancelBtn.addEventListener('click', async (event) => {
+    console.log("DEBUG: Cancel button clicked");
+    const url = "{% url 'pests:pest_edit_cancel' pest.id %}";
+    const response = await fetch(url, 
+    {
+      method: "GET",
+      headers: {
+        'Content-Type': 'application/json',
+        // Good practice for Django to recognize AJAX requests
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    });
+    if (response.ok) 
+    {
+      const data = await response.json();
+      if (data.status === "success")
+      {
+        console.log('Edit operation cancelled successfully');
+        const url = "{% url 'pests:pest_summary' %}";
+        window.location.href = url;
+      }
+      else
+      {
+        console.log("ERROR: Edit operation failed");
+      }
     }
   });
   //-----------------------------------------------------------------------------
