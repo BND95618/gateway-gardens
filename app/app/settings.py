@@ -150,8 +150,13 @@ USE_TZ        = True
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Required for AWS Lightsail to allow CSRF_TOKEN to work properly
+# Tell Django to trust the X-Forwarded-Proto header from Lightsail's proxy/load balancer
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# Enforce secure cookies in production
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 # Determine if the container/image is running on AWS Lightsail (1) or locally (0)
 # If so, setup AWS S3 storage
