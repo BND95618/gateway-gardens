@@ -153,10 +153,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Tell Django to trust the X-Forwarded-Proto header from Lightsail's proxy/load balancer
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-# Enforce secure cookies in production
 if not DEBUG:
+    # Automatically redirects all incoming HTTP requests to HTTPS
+    SECURE_SSL_REDIRECT   = True
+    # Enforce secure cookies in production
     SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE    = True
 
 # Determine if the container/image is running on AWS Lightsail (1) or locally (0)
 # If so, setup AWS S3 storage
